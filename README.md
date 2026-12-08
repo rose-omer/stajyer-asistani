@@ -6,6 +6,8 @@
 
 Staj arayan öğrenci için başvuru asistanı. Şehir ya da teknokentteki şirketleri bulur, her şirketi kaynak göstererek analiz eder ve kişiselleştirilmiş başvuru maili yazar. Mail yalnız kullanıcı okuyup onaylayınca, kullanıcının kendi Gmail hesabından gider.
 
+Canlı demo: https://rose-omer.github.io/stajyer-asistani/ (demo kipi: örnek veri, sahte AI yanıtı, gönderim kapalı).
+
 > GIF: keşif → onay kuyruğu → gönderim (eklenecek).
 
 ## Ekran görüntüleri
