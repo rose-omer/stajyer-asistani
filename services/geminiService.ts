@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { isDemo } from '../lib/config';
 import { AppError, type ErrorCode } from '../lib/errors';
 import { supabase } from '../lib/supabase';
+import { getVisitorKey } from '../lib/visitorKey';
 import {
   CompanyAnalysisResponseSchema,
   CvExtractSchema,
@@ -16,11 +17,13 @@ import {
   type EmailDraft,
 } from '../supabase/functions/_shared/schemas';
 import type { ApplicantProfile, TargetCompany } from '../types';
+import { browserAi } from './browserGemini';
 import { demoAi } from './demoAi';
 
 /**
- * İstemci tarafı AI erişimi. Anahtar yok; her çağrı Supabase Edge Function'a gider.
- * Demo modunda sahte yanıt döner.
+ * İstemci tarafı AI erişimi. Gerçek modda her çağrı Supabase Edge Function'a gider.
+ * Demo modunda ziyaretçi kendi anahtarını girdiyse Gemini'ye tarayıcıdan gider;
+ * girmediyse sahte yanıt döner. Sahibin anahtarı tarayıcıya hiç gelmez.
  */
 
 const STATUS_CODES: Record<number, ErrorCode> = {
@@ -37,7 +40,11 @@ async function invoke<T>(
   signal?: AbortSignal,
 ): Promise<T> {
   if (isDemo || !supabase) {
-    return schema.parse(await demoAi(request, signal));
+    const key = getVisitorKey();
+    const raw = key ? await browserAi(key, request, signal) : await demoAi(request, signal);
+    const parsed = schema.safeParse(raw);
+    if (!parsed.success) throw new AppError('Yanıt beklenen yapıda değil.', 'MODEL_OUTPUT_INVALID');
+    return parsed.data;
   }
   const { data, error } = await supabase.functions.invoke('gemini', { body: request, signal });
   if (error) {

@@ -39,6 +39,8 @@ interface AppShellProps {
   sentToday: number;
   dailyLimit: number;
   demo: boolean;
+  /** Demo kipinde ziyaretçi kendi anahtarını bağladı mı? */
+  demoKey?: boolean;
   initials: string;
   userEmail?: string;
   onSignOut?: () => void;
@@ -53,6 +55,7 @@ export function AppShell({
   sentToday,
   dailyLimit,
   demo,
+  demoKey = false,
   initials,
   userEmail,
   onSignOut,
@@ -106,7 +109,16 @@ export function AppShell({
           <span className="truncate text-[1.0625rem] font-bold tracking-[-0.01em] text-ink">
             Stajyer Asistanı
           </span>
-          {demo && <Badge tone="warn">Demo</Badge>}
+          {demo && (
+            <a
+              href="#/ayarlar/baglantilar"
+              className="rounded-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <Badge tone="warn">
+                {demoKey ? 'Demo · kendi anahtarın' : 'Demo · anahtar bağla'}
+              </Badge>
+            </a>
+          )}
         </div>
 
         {searchable && (
