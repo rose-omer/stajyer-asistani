@@ -13,10 +13,12 @@ import {
 import { Badge } from '../../components/StatusBadge';
 import { canSendWithGmail, config, isDemo, MAX_DAILY_LIMIT } from '../../lib/config';
 import { KEYS, writeString } from '../../lib/storage';
+import { useHasVisitorKey } from '../../lib/visitorKey';
 import { DEFAULT_GEMINI_MODEL } from '../../supabase/functions/_shared/model';
 import type { ThemePreference } from '../../types';
 import { useStore } from '../AppStore';
 import { revokeConsent } from '../auth/ConsentGate';
+import { ApiKeySection } from './ApiKeySection';
 
 const THEMES: { value: ThemePreference; label: string }[] = [
   { value: 'system', label: 'Sistem' },
@@ -33,9 +35,15 @@ const SECTIONS: { key: SectionKey; title: string }[] = [
   { key: 'veri', title: 'Veri ve izin' },
 ];
 
+function initialSection(): SectionKey {
+  const sub = window.location.hash.split('/')[2];
+  return SECTIONS.find((s) => s.key === sub)?.key ?? 'gorunum';
+}
+
 export function SettingsPage() {
   const { settings, updateSettings, repoKind } = useStore();
-  const [section, setSection] = useState<SectionKey>('gorunum');
+  const hasKey = useHasVisitorKey();
+  const [section, setSection] = useState<SectionKey>(initialSection);
   const [limit, setLimit] = useState(String(settings.dailyLimit));
   const [confirmReset, setConfirmReset] = useState(false);
   const themeName = useId();
@@ -49,7 +57,11 @@ export function SettingsPage() {
   const summary: Record<SectionKey, string> = {
     gorunum: `Tema: ${THEMES.find((t) => t.value === settings.theme)?.label ?? 'Sistem'}`,
     gonderim: `Günde en çok ${settings.dailyLimit} mail`,
-    baglantilar: isDemo ? 'Demo modu, gönderim kapalı' : 'Gerçek mod',
+    baglantilar: !isDemo
+      ? 'Gerçek mod'
+      : hasKey
+        ? 'Kendi anahtarın bağlı, gönderim kapalı'
+        : 'Demo: anahtar bağlanmadı',
     veri: repoKind === 'cloud' ? 'Supabase ve bu tarayıcı' : 'Yalnız bu tarayıcı',
   };
 
@@ -134,12 +146,18 @@ export function SettingsPage() {
               </div>
             )}
 
+            {section === 'baglantilar' && isDemo && <ApiKeySection />}
+
             {section === 'baglantilar' && (
               <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
                 <dt className="text-ink-3">Çalışma modu</dt>
                 <dd>
                   {isDemo ? (
-                    <Badge tone="warn">Demo: sahte yanıt, gönderim kapalı</Badge>
+                    <Badge tone="warn">
+                      {hasKey
+                        ? 'Demo: kendi anahtarınla gerçek yanıt, gönderim kapalı'
+                        : 'Demo: örnek yanıt, gönderim kapalı'}
+                    </Badge>
                   ) : (
                     <Badge tone="ok">Gerçek</Badge>
                   )}
@@ -160,7 +178,9 @@ export function SettingsPage() {
                 <dd className="text-ink">
                   {DEFAULT_GEMINI_MODEL}
                   <span className="block text-sm text-ink-3">
-                    Sunucuda GEMINI_MODEL değişkeniyle değişir.
+                    {isDemo
+                      ? 'Kendi anahtarınla bu model çağrılır.'
+                      : 'Sunucuda GEMINI_MODEL değişkeniyle değişir.'}
                   </span>
                 </dd>
               </dl>

@@ -1,5 +1,6 @@
 export type ErrorCode =
   | 'UNAUTHORIZED'
+  | 'INVALID_KEY'
   | 'RATE_LIMITED'
   | 'VALIDATION_ERROR'
   | 'MODEL_OUTPUT_INVALID'
@@ -25,6 +26,7 @@ export class AppError extends Error {
 
 const USER_MESSAGES: Record<ErrorCode, string> = {
   UNAUTHORIZED: 'Oturumunuz kapandı. Yeniden giriş yapın.',
+  INVALID_KEY: 'API anahtarı geçersiz. Ayarlar > Bağlantılar bölümünden anahtarı denetle.',
   RATE_LIMITED: 'Bugünkü yapay zeka istek sınırına ulaştınız. Yarın yeniden deneyin.',
   VALIDATION_ERROR: 'Gönderilen bilgiler eksik ya da hatalı. Alanları denetleyin.',
   MODEL_OUTPUT_INVALID: 'Yapay zeka beklenen biçimde yanıt vermedi. Yeniden deneyin.',

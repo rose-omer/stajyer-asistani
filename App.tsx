@@ -12,6 +12,7 @@ import { QueuePage } from './features/queue/QueuePage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { isDemo } from './lib/config';
 import { useRoute, type Route } from './lib/router';
+import { useHasVisitorKey } from './lib/visitorKey';
 import { initialsOf } from './lib/text';
 import { useApplyTheme } from './lib/theme';
 
@@ -27,6 +28,7 @@ const PAGES: Record<Route, () => React.JSX.Element> = {
 function Shell({ auth }: { auth: AuthInfo }) {
   const route = useRoute();
   const store = useStore();
+  const hasKey = useHasVisitorKey();
   useApplyTheme(store.settings.theme);
   const Page = PAGES[route];
 
@@ -44,6 +46,7 @@ function Shell({ auth }: { auth: AuthInfo }) {
       sentToday={store.sentToday}
       dailyLimit={store.settings.dailyLimit}
       demo={isDemo}
+      demoKey={hasKey}
       initials={initialsOf(store.profile.fullName)}
       userEmail={auth.userEmail}
       onSignOut={auth.signOut}

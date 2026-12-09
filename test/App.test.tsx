@@ -76,4 +76,32 @@ describe('App (demo modu)', () => {
     await user.click(screen.getByRole('button', { name: 'Ekle' }));
     expect(screen.getByText('Bu şirket zaten havuzda.')).toBeInTheDocument();
   });
+  it('demo rozeti anahtar ekranını açar; anahtar tarifi ve JSON uyarısı görünür', async () => {
+    localStorage.setItem(KEYS.consent, new Date().toISOString());
+    render(<App />);
+    const badge = await screen.findByRole('link', { name: 'Demo · anahtar bağla' });
+    expect(badge).toHaveAttribute('href', '#/ayarlar/baglantilar');
+
+    await go('#/ayarlar/baglantilar');
+    expect(
+      await screen.findByRole('heading', { name: 'Yapay zeka bağlantısı' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'aistudio.google.com/api-keys' })).toHaveAttribute(
+      'href',
+      'https://aistudio.google.com/api-keys',
+    );
+    expect(screen.getByLabelText('Gemini API anahtarı')).toHaveAttribute('type', 'password');
+    expect(screen.getByText(/servis hesabı\) dosyası kabul edilmez/)).toBeInTheDocument();
+  });
+
+  it('biçimi yanlış anahtar ağa gitmeden reddedilir', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem(KEYS.consent, new Date().toISOString());
+    window.location.hash = '#/ayarlar/baglantilar';
+    render(<App />);
+    await user.type(await screen.findByLabelText('Gemini API anahtarı'), 'sk-yanlis');
+    await user.click(screen.getByRole('button', { name: 'Bağla' }));
+    expect(screen.getByText(/AQ. ya da AIza ile başlamalı/)).toBeInTheDocument();
+    expect(sessionStorage.length).toBe(0);
+  });
 });
