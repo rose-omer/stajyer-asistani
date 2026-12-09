@@ -6,7 +6,7 @@
 
 Staj arayan öğrenci için başvuru asistanı. Şehir ya da teknokentteki şirketleri bulur, her şirketi kaynak göstererek analiz eder ve kişiselleştirilmiş başvuru maili yazar. Mail yalnız kullanıcı okuyup onaylayınca, kullanıcının kendi Gmail hesabından gider.
 
-Canlı demo: https://rose-omer.github.io/stajyer-asistani/ (demo kipi: örnek veri, sahte AI yanıtı, gönderim kapalı).
+Canlı demo: https://rose-omer.github.io/stajyer-asistani/ (demo kipi: örnek veri, gönderim kapalı). Yapay zeka yanıtı varsayılan olarak örnektir. Gerçek yanıt için Ayarlar > Bağlantılar bölümüne kendi Gemini anahtarını gir (aistudio.google.com/api-keys, ücretsiz). Anahtar yalnız o tarayıcı sekmesinde kalır.
 
 > GIF: keşif → onay kuyruğu → gönderim (eklenecek).
 
